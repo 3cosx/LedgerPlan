@@ -21,7 +21,15 @@ public class LedgerVO {
 
     private String currency;
 
-    private BigDecimal totalAmount;
+    /**
+     * 转入金额。
+     */
+    private BigDecimal totalInAmount;
+
+    /**
+     * 支出金额。
+     */
+    private BigDecimal totalOutAmount;
 
     private Integer isDefault;
 

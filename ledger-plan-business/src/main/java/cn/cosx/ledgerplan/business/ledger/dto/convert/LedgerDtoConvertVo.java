@@ -1,7 +1,7 @@
 package cn.cosx.ledgerplan.business.ledger.dto.convert;
 
-import cn.cosx.ledgerplan.business.ledger.domain.LedgerListDTO;
-import cn.cosx.ledgerplan.business.ledger.domain.LedgerDTO;
+import cn.cosx.ledgerplan.business.ledger.dto.LedgerListDTO;
+import cn.cosx.ledgerplan.business.ledger.dto.LedgerDTO;
 import cn.cosx.ledgerplan.business.ledger.dto.vo.LedgerListVO;
 import cn.cosx.ledgerplan.business.ledger.dto.vo.LedgerVO;
 import org.mapstruct.Mapper;

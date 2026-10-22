@@ -1,4 +1,4 @@
-package cn.cosx.ledgerplan.business.ledger.domain;
+package cn.cosx.ledgerplan.business.ledger.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

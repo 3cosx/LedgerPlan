@@ -19,9 +19,9 @@ public class TransactionSingleLedgerQueryDTO {
 
     private LocalDateTime endTime;
 
-    private Long LastLedgerId;
+    private Long lastTransactionId;
 
-    private int page;
+    private Integer page;
 
-    private int size;
+    private Integer size;
 }

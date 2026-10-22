@@ -1,10 +1,13 @@
 package cn.cosx.ledgerplan.business.category.domain.service;
 
 import cn.cosx.ledgerplan.business.category.domain.entity.Category;
-import com.baomidou.mybatisplus.extension.service.IService;
+import cn.cosx.ledgerplan.business.category.domain.mapper.CategoryMapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.stereotype.Service;
 
 /**
- * 收支分类服务，直接使用 MyBatis-Plus 的通用 CRUD。
+ * 收支分类服务，仅提供 MyBatis-Plus 通用 CRUD。
  */
-public interface CategoryService extends IService<Category> {
+@Service
+public class CategoryService extends ServiceImpl<CategoryMapper, Category> {
 }

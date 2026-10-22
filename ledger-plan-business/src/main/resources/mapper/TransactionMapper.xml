@@ -38,11 +38,11 @@
         <if test="endTime != null">
             AND t.transaction_time <![CDATA[<=]]> #{endTime}
         </if>
-        <if test="lastLedgerId != null">
-            AND t.id <![CDATA[>=]]> #{lastLedgerId}
+        <if test="lastTransactionId != null">
+            AND t.id <![CDATA[>=]]> #{lastTransactionId}
         </if>
         ORDER BY t.transaction_time DESC, t.id DESC
-        <if test="size != null">
+        <if test="size != null and size > 0">
             limit #{size}
         </if>
     </select>

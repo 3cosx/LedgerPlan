@@ -28,12 +28,11 @@ public class TransactionQueryRequest {
 
         private LocalDateTime endTime;
 
-        private Long lastLedgerId;
+        private Long lastTransactionId;
 
         private int page;
 
         private int size;
-
 
     }
 }

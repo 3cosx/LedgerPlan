@@ -1,4 +1,4 @@
-package cn.cosx.ledgerplan.business.ledger.domain;
+package cn.cosx.ledgerplan.business.ledger.dto;
 
 import lombok.Data;
 
@@ -18,7 +18,15 @@ public class LedgerDTO {
 
     private String currency;
 
-    private BigDecimal totalAmount;
+    /**
+     * 转入金额。
+     */
+    private BigDecimal totalInAmount;
+
+    /**
+     * 支出金额。
+     */
+    private BigDecimal totalOutAmount;
 
     private Integer isDefault;
 

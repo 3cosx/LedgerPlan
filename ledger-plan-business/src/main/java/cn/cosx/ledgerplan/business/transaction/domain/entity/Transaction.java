@@ -1,5 +1,7 @@
 package cn.cosx.ledgerplan.business.transaction.domain.entity;
 
+import cn.cosx.ledgerplan.business.transaction.dto.TransactionCreateDTO;
+import cn.cosx.ledgerplan.business.transaction.dto.convert.TransactionConvertor;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -68,4 +70,12 @@ public class Transaction {
 
     @TableLogic(value = "0", delval = "1")
     private Integer isDeleted;
+
+    /**
+     * 由交易入参组装一条待落库的流水。
+     */
+    public static Transaction create(TransactionCreateDTO dto) {
+        return TransactionConvertor.INSTANCE.transactionCreate2Entity(dto);
+    }
+
 }

@@ -35,9 +35,14 @@ public class Ledger {
     private String currency;
 
     /**
-     * 总收入 - 总支出，由交易流水变更时重算。
+     * 转入金额合计，由交易流水变更时重算。
      */
-    private BigDecimal totalAmount;
+    private BigDecimal totalInAmount;
+
+    /**
+     * 支出金额合计，由交易流水变更时重算。
+     */
+    private BigDecimal totalOutAmount;
 
     /**
      * 是否为当前用户的默认账本：0 否，1 是。

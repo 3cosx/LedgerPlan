@@ -1,4 +1,4 @@
-package cn.cosx.ledgerplan.business.ledger.domain.service.impl;
+package cn.cosx.ledgerplan.business.ledger.domain.service;
 
 import cn.cosx.ledgerplan.business.ledger.domain.entity.Ledger;
 import cn.cosx.ledgerplan.business.ledger.domain.convert.LedgerEntityConvertDto;
@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-class LedgerServiceImplTest {
+class LedgerServiceTest {
 
     @Test
     void newLedgerBecomesDefaultWhenUserHasNoDefault() {
@@ -29,7 +29,7 @@ class LedgerServiceImplTest {
 
     @SuppressWarnings("unchecked")
     private void assertDefaultFlag(boolean hasDefault, Integer suppliedFlag, int expectedFlag) {
-        LedgerServiceImpl service = spy(new LedgerServiceImpl(Mappers.getMapper(LedgerEntityConvertDto.class)));
+        LedgerService service = spy(new LedgerService(Mappers.getMapper(LedgerEntityConvertDto.class)));
         LambdaQueryChainWrapper<Ledger> nameQuery = mock(LambdaQueryChainWrapper.class, RETURNS_SELF);
         LambdaQueryChainWrapper<Ledger> defaultQuery = mock(LambdaQueryChainWrapper.class, RETURNS_SELF);
         doReturn(nameQuery).when(nameQuery).eq(any(), any());

@@ -1,6 +1,6 @@
 package cn.cosx.ledgerplan.business.ledger.domain.convert;
 
-import cn.cosx.ledgerplan.business.ledger.domain.LedgerDTO;
+import cn.cosx.ledgerplan.business.ledger.dto.LedgerDTO;
 import cn.cosx.ledgerplan.business.ledger.domain.entity.Ledger;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;

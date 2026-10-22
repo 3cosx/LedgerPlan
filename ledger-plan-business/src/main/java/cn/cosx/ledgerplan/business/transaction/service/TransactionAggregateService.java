@@ -1,14 +1,16 @@
-package cn.cosx.ledgerplan.business.transaction.service.impl;
+package cn.cosx.ledgerplan.business.transaction.service;
 
-import cn.cosx.ledgerplan.business.transaction.build.TransactionBuilder;
 import cn.cosx.ledgerplan.business.transaction.domain.service.TransactionService;
+import cn.cosx.ledgerplan.business.transaction.dto.TransactionCreateDTO;
 import cn.cosx.ledgerplan.business.transaction.dto.TransactionDTO;
 import cn.cosx.ledgerplan.business.transaction.dto.TransactionSingleLedgerQueryDTO;
+import cn.cosx.ledgerplan.business.transaction.dto.TransactionUpdateDTO;
+import cn.cosx.ledgerplan.business.transaction.dto.convert.TransactionBuilder;
 import cn.cosx.ledgerplan.business.transaction.dto.convert.TransactionConvertor;
+import cn.cosx.ledgerplan.business.transaction.dto.request.TransactionCreateRequest;
 import cn.cosx.ledgerplan.business.transaction.dto.request.TransactionQueryRequest;
-import cn.cosx.ledgerplan.business.transaction.service.TransactionQueryService;
+import cn.cosx.ledgerplan.business.transaction.dto.request.TransactionUpdateRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -17,17 +19,21 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
+/**
+ * 交易的读写用例：按账本批量查流水、记一笔流水。
+ */
 @Service
 @RequiredArgsConstructor
-public class TransactionQueryServiceImpl implements TransactionQueryService {
+public class TransactionAggregateService {
 
     private final TransactionService transactionService;
 
     private final TransactionBuilder transactionBuilder;
 
+    private final TransactionWriteManager transactionWriteManager;
+
     private final Executor ledgerPlanTaskExecutor;
 
-    @Override
     public List<List<TransactionDTO>> listTransactionByLeger(TransactionQueryRequest request) {
         List<TransactionQueryRequest.TransactionQuery> queries = request.getTransactions();
         if (CollectionUtils.isEmpty(queries)) {
@@ -37,6 +43,16 @@ public class TransactionQueryServiceImpl implements TransactionQueryService {
                 .map(query -> CompletableFuture.supplyAsync(() -> listByLedger(query), ledgerPlanTaskExecutor))
                 .map(CompletableFuture::join)
                 .collect(Collectors.toList());
+    }
+
+    public void createTransaction(TransactionCreateRequest request) {
+        TransactionCreateDTO transactionCreateDTO = TransactionConvertor.INSTANCE.transactionCreate2Dto(request);
+        transactionWriteManager.create(transactionCreateDTO);
+    }
+
+    public void updateTransaction(TransactionUpdateRequest request) {
+        TransactionUpdateDTO transactionUpdateDTO = TransactionConvertor.INSTANCE.transactionUpdate2Dto(request);
+        transactionWriteManager.update(transactionUpdateDTO);
     }
 
     private List<TransactionDTO> listByLedger(TransactionQueryRequest.TransactionQuery query) {

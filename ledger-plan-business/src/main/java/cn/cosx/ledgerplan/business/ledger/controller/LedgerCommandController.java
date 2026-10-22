@@ -3,7 +3,7 @@ package cn.cosx.ledgerplan.business.ledger.controller;
 import cn.cosx.ledgerplan.business.ledger.dto.request.LedgerCreateRequest;
 import cn.cosx.ledgerplan.business.ledger.dto.request.LedgerUpdateRequest;
 import cn.cosx.ledgerplan.business.ledger.dto.vo.LedgerVO;
-import cn.cosx.ledgerplan.business.ledger.domain.service.LedgerAggregateService;
+import cn.cosx.ledgerplan.business.ledger.service.LedgerAggregateService;
 import cn.cosx.ledgerplan.common.tool.Result;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;

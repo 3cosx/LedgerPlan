@@ -1,7 +1,7 @@
 package cn.cosx.ledgerplan.business.ledger.controller;
 
 import cn.cosx.ledgerplan.business.ledger.dto.vo.LedgerListVO;
-import cn.cosx.ledgerplan.business.ledger.domain.service.LedgerAggregateService;
+import cn.cosx.ledgerplan.business.ledger.service.LedgerAggregateService;
 import cn.cosx.ledgerplan.business.ledger.dto.vo.LedgerVO;
 import jakarta.validation.constraints.Positive;
 import org.springframework.validation.annotation.Validated;
