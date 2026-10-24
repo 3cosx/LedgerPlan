@@ -23,6 +23,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -60,7 +61,7 @@ class EmailCodeServiceTest {
         emailCodeService.sendCode("  Test@Example.com ");
 
         ArgumentCaptor<String> codeCaptor = ArgumentCaptor.forClass(String.class);
-        verify(emailCodeSender).sendLoginCode(eq("test@example.com"), codeCaptor.capture(), eq(5));
+        verify(emailCodeSender, timeout(2000)).sendLoginCode(eq("test@example.com"), codeCaptor.capture(), eq(5));
         assertEquals(6, codeCaptor.getValue().length());
         verify(valueOperations).set(eq("ledger-plan:auth:code:test@example.com"),
                 eq(codeCaptor.getValue()), eq(Duration.ofMinutes(5)));
@@ -84,11 +85,9 @@ class EmailCodeServiceTest {
         doThrow(new MailSendException("smtp down"))
                 .when(emailCodeSender).sendLoginCode(anyString(), anyString(), any(Integer.class));
 
-        BizException exception = assertThrows(BizException.class,
-                () -> emailCodeService.sendCode("test@example.com"));
+        emailCodeService.sendCode("test@example.com");
 
-        assertEquals(5001, exception.getCode().intValue());
-        verify(redisTemplate).delete(List.of(
+        verify(redisTemplate, timeout(2000)).delete(List.of(
                 "ledger-plan:auth:code:test@example.com",
                 "ledger-plan:auth:code:resend:test@example.com"));
     }

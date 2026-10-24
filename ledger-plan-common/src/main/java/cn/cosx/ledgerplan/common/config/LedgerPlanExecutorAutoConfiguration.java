@@ -20,10 +20,11 @@ public class LedgerPlanExecutorAutoConfiguration {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(cpuCores);
         executor.setMaxPoolSize(cpuCores * 2);
-        executor.setQueueCapacity(200);
+        executor.setQueueCapacity(100);
         executor.setKeepAliveSeconds(60);
         executor.setThreadNamePrefix("ledger-plan-task-");
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        // 队列满时快速失败，由调用方转成「系统繁忙」，避免回落到 Tomcat 线程。
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(30);
         return executor;

@@ -19,8 +19,8 @@
         t.created_at,
         t.updated_at
         FROM `transaction` t
-        INNER JOIN ledger l ON l.id = t.ledger_id AND l.is_deleted = 0
-        LEFT JOIN category c ON c.id = t.category_id AND c.is_deleted = 0
+        INNER JOIN ledger l ON l.id = t.ledger_id AND l.is_deleted = 0 AND l.user_id = #{userId}
+        LEFT JOIN category c ON c.id = t.category_id AND c.ledger_id = t.ledger_id AND c.is_deleted = 0
         WHERE t.is_deleted = 0
         AND t.ledger_id = #{ledgerId}
         <if test="type != null">
@@ -32,19 +32,93 @@
         <if test="payChannel != null">
             AND t.pay_channel = #{payChannel}
         </if>
+        <if test="keyword != null and keyword != ''">
+            AND (t.remark LIKE CONCAT('%', #{keyword}, '%')
+            OR t.tags LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="minAmount != null">
+            AND t.amount <![CDATA[>=]]> #{minAmount}
+        </if>
+        <if test="maxAmount != null">
+            AND t.amount <![CDATA[<=]]> #{maxAmount}
+        </if>
+        <if test="tags != null and tags.size() > 0">
+            <foreach collection="tags" item="tag">
+                AND FIND_IN_SET(#{tag}, t.tags)
+            </foreach>
+        </if>
         <if test="startTime != null">
             AND t.transaction_time <![CDATA[>=]]> #{startTime}
         </if>
         <if test="endTime != null">
             AND t.transaction_time <![CDATA[<=]]> #{endTime}
         </if>
-        <if test="lastTransactionId != null">
-            AND t.id <![CDATA[>=]]> #{lastTransactionId}
+        <if test="lastTransactionTime != null and lastTransactionId != null">
+            AND (t.transaction_time <![CDATA[<]]> #{lastTransactionTime}
+            OR (t.transaction_time = #{lastTransactionTime} AND t.id <![CDATA[<]]> #{lastTransactionId}))
         </if>
         ORDER BY t.transaction_time DESC, t.id DESC
-        <if test="size != null and size > 0">
-            limit #{size}
-        </if>
+        limit #{size}
+    </select>
+
+    <select id="getTransactionDetail"
+            resultType="cn.cosx.ledgerplan.business.transaction.dto.TransactionAndCategoryDTO">
+        SELECT t.id,
+        t.ledger_id,
+        l.ledger_name,
+        t.category_id,
+        c.category_name,
+        t.pay_channel,
+        t.type,
+        t.amount,
+        t.transaction_time,
+        t.remark,
+        t.tags,
+        t.attach_url
+        FROM `transaction` t
+        INNER JOIN ledger l ON l.id = t.ledger_id AND l.is_deleted = 0 AND l.user_id = #{userId}
+        LEFT JOIN category c ON c.id = t.category_id AND c.ledger_id = t.ledger_id AND c.is_deleted = 0
+        WHERE t.id = #{transactionId}
+        AND t.is_deleted = 0
+    </select>
+
+    <select id="getIncludingDeleted"
+            resultType="cn.cosx.ledgerplan.business.transaction.domain.entity.Transaction">
+        SELECT t.*
+        FROM `transaction` t
+        INNER JOIN ledger l ON l.id = t.ledger_id AND l.user_id = #{userId}
+        WHERE t.id = #{transactionId}
+    </select>
+
+    <select id="getStatistics"
+            resultType="cn.cosx.ledgerplan.business.transaction.dto.TransactionStatisticsDTO">
+        SELECT COUNT(*) AS transaction_count,
+        COALESCE(SUM(CASE WHEN t.type = 1 THEN t.amount ELSE 0 END), 0) AS total_in_amount,
+        COALESCE(SUM(CASE WHEN t.type = 2 THEN t.amount ELSE 0 END), 0) AS total_out_amount,
+        MAX(t.transaction_time) AS last_transaction_time,
+        COALESCE(SUM(CASE WHEN t.type = 1 AND t.transaction_time <![CDATA[>=]]> #{monthStart}
+        THEN t.amount ELSE 0 END), 0) AS month_in_amount,
+        COALESCE(SUM(CASE WHEN t.type = 2 AND t.transaction_time <![CDATA[>=]]> #{monthStart}
+        THEN t.amount ELSE 0 END), 0) AS month_out_amount
+        FROM `transaction` t
+        WHERE t.ledger_id = #{ledgerId}
+        AND t.is_deleted = 0
+    </select>
+
+    <select id="listCategoryStatistics"
+            resultType="cn.cosx.ledgerplan.business.transaction.dto.CategoryStatisticsDTO">
+        SELECT t.type,
+        t.category_id,
+        COALESCE(c.category_name, '未分类') AS category_name,
+        SUM(t.amount) AS amount
+        FROM `transaction` t
+        LEFT JOIN category c ON c.id = t.category_id AND c.ledger_id = t.ledger_id AND c.is_deleted = 0
+        WHERE t.ledger_id = #{ledgerId}
+        AND t.is_deleted = 0
+        AND t.transaction_time <![CDATA[>=]]> #{monthStart}
+        AND t.transaction_time <![CDATA[<]]> #{monthEnd}
+        GROUP BY t.type, t.category_id, c.category_name
+        ORDER BY t.type, amount DESC
     </select>
 
 </mapper>

@@ -14,6 +14,9 @@ spring:
         file-extension: yml
         enabled: ${NACOS_CONFIG_ENABLED:false}
     gateway:
+      httpclient:
+        connect-timeout: 3000
+        response-timeout: 5s
       server:
         webflux:
           routes:
@@ -21,10 +24,32 @@ spring:
               uri: "${USER_SERVICE_URI:http://localhost:4082}"
               predicates:
                 - Path=/auth/**,/user/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 20
+                    redis-rate-limiter.burstCapacity: 40
+                    redis-rate-limiter.requestedTokens: 1
+                    key-resolver: "#{@userKeyResolver}"
+                - name: CircuitBreaker
+                  args:
+                    name: userCircuitBreaker
+                    fallbackUri: forward:/fallback/user
             - id: ledger-plan-business
               uri: "${BUSINESS_SERVICE_URI:http://localhost:4083}"
               predicates:
-                - Path=/ledger/**,/account/**,/transaction/**,/category/**,/budget/**,/report/**,/plan/**,/agent/**
+                - Path=/ledger/**,/account/**,/transaction/**,/category/**,/budget/**,/report/**,/plan/**,/agent/**,/idempotency/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 30
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 1
+                    key-resolver: "#{@userKeyResolver}"
+                - name: CircuitBreaker
+                  args:
+                    name: businessCircuitBreaker
+                    fallbackUri: forward:/fallback/business
           globalcors:
             add-to-simple-url-handler-mapping: true
             cors-configurations:
@@ -50,6 +75,20 @@ sa-token:
   is-share: false
   token-style: uuid
   is-log: false
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 20
+        minimumNumberOfCalls: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 5
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 5s
 
 logging:
   level:

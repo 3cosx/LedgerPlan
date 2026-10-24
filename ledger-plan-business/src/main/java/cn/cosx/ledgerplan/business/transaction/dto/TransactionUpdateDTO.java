@@ -3,6 +3,7 @@ package cn.cosx.ledgerplan.business.transaction.dto;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * 交易更新的内部入参：金额相关的字段为全量覆盖，文本字段为 null 时表示不修改。
@@ -23,6 +24,10 @@ public class TransactionUpdateDTO {
     private Integer payChannel;
 
     private BigDecimal amount;
+
+    private LocalDateTime transactionTime;
+
+    private String tags;
 
     private String attach_url;
 

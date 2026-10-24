@@ -34,6 +34,21 @@ mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
 
+dubbo:
+  application:
+    name: ledger-plan-business
+    qos-enable: false
+  registry:
+    # 本地默认不依赖注册中心，消费方通过直连 URL 调用；接入 Nacos 后改为 nacos://...
+    address: ${DUBBO_REGISTRY_ADDRESS:N/A}
+  protocol:
+    name: dubbo
+    port: ${DUBBO_PORT:20880}
+  provider:
+    timeout: 3000
+  consumer:
+    timeout: 3000
+
 springdoc:
   # springdoc 2.3.0 与 Spring Framework 6.2 的 ControllerAdviceBean 不兼容，
   # 关闭通用响应覆盖以避免扫描 @RestControllerAdvice。

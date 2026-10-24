@@ -36,6 +36,7 @@ public class GatewayAuthConfiguration {
             "/auth/login",
             "/actuator/health",
             "/actuator/health/**",
+            "/fallback/**",
             "/error"
     };
 
@@ -73,7 +74,8 @@ public class GatewayAuthConfiguration {
                     } else if (matches(path, "/ledger")
                             || matches(path, "/account")
                             || matches(path, "/transaction")
-                            || matches(path, "/category")) {
+                            || matches(path, "/category")
+                            || matches(path, "/idempotency")) {
                         StpUtil.checkPermission(PERMISSION_BOOKKEEPING);
                     }
                 })

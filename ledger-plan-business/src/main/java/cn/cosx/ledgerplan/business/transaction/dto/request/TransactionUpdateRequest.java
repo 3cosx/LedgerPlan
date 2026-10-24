@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * 更新一笔交易的入参。
@@ -44,6 +45,16 @@ public class TransactionUpdateRequest {
         @NotNull(message = "金额不能为空")
         @DecimalMin(value = "0.01", message = "金额必须大于 0")
         private BigDecimal amount;
+
+        /**
+         * 交易时间；为空时保持原值。
+         */
+        private LocalDateTime transactionTime;
+
+        /**
+         * 逗号分隔的标签；为空时保持原值。
+         */
+        private String tags;
 
         private String attach_url;
 

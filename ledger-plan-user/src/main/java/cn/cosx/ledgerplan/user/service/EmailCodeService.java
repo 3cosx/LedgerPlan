@@ -6,6 +6,8 @@ import cn.cosx.ledgerplan.user.service.email.EmailCodeSender;
 import cn.cosx.ledgerplan.user.support.EmailNormalizer;
 import cn.cosx.ledgerplan.user.support.UserErrorCode;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -17,6 +19,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class EmailCodeService {
+
+    private static final Logger log = LoggerFactory.getLogger(EmailCodeService.class);
 
     private static final String CODE_KEY_PREFIX = "ledger-plan:auth:code:";
     private static final String RESEND_KEY_PREFIX = "ledger-plan:auth:code:resend:";
@@ -30,6 +34,8 @@ public class EmailCodeService {
 
     /**
      * 发送登录验证码。同一邮箱在 resendIntervalSeconds 内只能发送一次。
+     * 邮件在虚拟线程中发送，验证码写入 Redis 后接口立即返回；
+     * 发送失败会回滚验证码与重发锁，用户可重新获取。
      */
     public void sendCode(String email) {
         String normalized = EmailNormalizer.normalize(email);
@@ -46,10 +52,20 @@ public class EmailCodeService {
         try {
             redisTemplate.opsForValue().set(codeKey, code, Duration.ofMinutes(emailProperties.getExpireMinutes()));
             redisTemplate.delete(attemptKey);
-            emailCodeSender.sendLoginCode(normalized, code, emailProperties.getExpireMinutes());
         } catch (RuntimeException ex) {
             redisTemplate.delete(List.of(codeKey, resendKey));
             throw new BizException(UserErrorCode.EMAIL_SEND_FAILED);
+        }
+
+        Thread.ofVirtual().name("email-code-send").start(() -> deliver(normalized, code, codeKey, resendKey));
+    }
+
+    private void deliver(String email, String code, String codeKey, String resendKey) {
+        try {
+            emailCodeSender.sendLoginCode(email, code, emailProperties.getExpireMinutes());
+        } catch (RuntimeException ex) {
+            log.warn("验证码邮件发送失败，已删除本次验证码: email={}", email, ex);
+            redisTemplate.delete(List.of(codeKey, resendKey));
         }
     }
 

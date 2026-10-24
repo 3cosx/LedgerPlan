@@ -30,6 +30,10 @@ public class LedgerDTO {
 
     private Integer isDefault;
 
+    private Integer isArchived;
+
+    private LocalDateTime archivedAt;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

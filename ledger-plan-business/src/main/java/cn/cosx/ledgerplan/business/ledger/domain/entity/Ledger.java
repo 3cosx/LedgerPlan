@@ -50,6 +50,15 @@ public class Ledger {
     @TableField("is_default")
     private Integer isDefault;
 
+    /**
+     * 是否归档：0 否，1 是。归档账本只读，不再出现在默认列表中。
+     */
+    @TableField("is_archived")
+    private Integer isArchived;
+
+    @TableField("archived_at")
+    private LocalDateTime archivedAt;
+
     @TableField(value = "create_by", fill = FieldFill.INSERT)
     private Long createBy;
 
