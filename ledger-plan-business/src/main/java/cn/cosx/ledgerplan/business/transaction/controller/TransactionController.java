@@ -1,6 +1,6 @@
 package cn.cosx.ledgerplan.business.transaction.controller;
 
-import cn.cosx.ledgerplan.business.idempotency.IdempotencyToken;
+import cn.cosx.ledgerplan.business.idempotency.Idempotent;
 import cn.cosx.ledgerplan.business.transaction.dto.TransactionDTO;
 import cn.cosx.ledgerplan.business.transaction.dto.request.TransactionCreateRequest;
 import cn.cosx.ledgerplan.business.transaction.dto.request.TransactionQueryRequest;
@@ -17,7 +17,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -42,11 +41,11 @@ public class TransactionController {
         return Result.ok(transactionAggregateService.getTransaction(currentUserId(), transactionId));
     }
 
+    @Idempotent
     @PostMapping("/createTransaction")
     public Result<TransactionResponse> createTransaction(
-            @RequestHeader(value = IdempotencyToken.HEADER, required = false) String idempotencyToken,
             @Valid @RequestBody TransactionCreateRequest request) {
-        return Result.ok(transactionAggregateService.createTransaction(request, idempotencyToken));
+        return Result.ok(transactionAggregateService.createTransaction(request));
     }
 
     @PostMapping("/updateTransaction")

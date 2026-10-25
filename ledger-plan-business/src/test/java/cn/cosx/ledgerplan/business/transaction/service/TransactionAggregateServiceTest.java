@@ -1,6 +1,5 @@
 package cn.cosx.ledgerplan.business.transaction.service;
 
-import cn.cosx.ledgerplan.business.idempotency.IdempotencyService;
 import cn.cosx.ledgerplan.business.ledger.adapter.LedgerAdapter;
 import cn.cosx.ledgerplan.business.transaction.domain.service.TransactionService;
 import cn.cosx.ledgerplan.business.transaction.dto.TransactionAndCategoryDTO;
@@ -43,8 +42,6 @@ class TransactionAggregateServiceTest {
     @Mock
     private TransactionWriteManager transactionWriteManager;
     @Mock
-    private IdempotencyService idempotencyService;
-    @Mock
     private LedgerAdapter ledgerAdapter;
     @Mock
     private Executor executor;
@@ -54,7 +51,7 @@ class TransactionAggregateServiceTest {
     @BeforeEach
     void setUp() {
         service = new TransactionAggregateService(transactionService, transactionBuilder,
-                transactionWriteManager, idempotencyService, ledgerAdapter, executor);
+                transactionWriteManager, ledgerAdapter, executor);
         UserContextHolder.set(new UserContext(1L, "test@example.com", Set.of(), Set.of()));
     }
 
@@ -114,7 +111,7 @@ class TransactionAggregateServiceTest {
     @Test
     void multipleLedgerQueriesKeepRequestOrder() {
         TransactionAggregateService directService = new TransactionAggregateService(transactionService,
-                transactionBuilder, transactionWriteManager, idempotencyService, ledgerAdapter, Runnable::run);
+                transactionBuilder, transactionWriteManager, ledgerAdapter, Runnable::run);
         when(transactionService.listLedgerTransactions(any())).thenReturn(List.of());
         when(transactionBuilder.buildTransactionAndCategoryDTOList2TransactionDTO(any())).thenReturn(List.of());
 

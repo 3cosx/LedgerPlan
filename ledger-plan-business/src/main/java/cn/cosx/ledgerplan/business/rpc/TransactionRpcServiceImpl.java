@@ -1,5 +1,8 @@
 package cn.cosx.ledgerplan.business.rpc;
 
+import cn.cosx.ledgerplan.business.idempotency.IdempotencyToken;
+import cn.cosx.ledgerplan.business.idempotency.IdempotencyUser;
+import cn.cosx.ledgerplan.business.idempotency.Idempotent;
 import cn.cosx.ledgerplan.business.rpc.convert.RpcConvertor;
 import cn.cosx.ledgerplan.business.transaction.dto.request.TransactionQueryRequest;
 import cn.cosx.ledgerplan.business.transaction.dto.vo.TransactionLedgerPageVO;
@@ -41,9 +44,11 @@ public class TransactionRpcServiceImpl implements TransactionRpcService {
     }
 
     @Override
-    public Long create(Long userId, TransactionRpcCreateRequest request, String idempotencyToken) {
+    @Idempotent
+    public Long create(@IdempotencyUser Long userId, TransactionRpcCreateRequest request,
+                       @IdempotencyToken String idempotencyToken) {
         TransactionResponse response = transactionAggregateService.createTransaction(userId,
-                rpcConvertor.toRequest(request), idempotencyToken);
+                rpcConvertor.toRequest(request));
         return response.getTransactionId();
     }
 

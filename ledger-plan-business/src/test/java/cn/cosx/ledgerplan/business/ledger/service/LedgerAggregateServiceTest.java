@@ -1,7 +1,6 @@
 package cn.cosx.ledgerplan.business.ledger.service;
 
 import cn.cosx.ledgerplan.business.category.service.DefaultCategoryInitializer;
-import cn.cosx.ledgerplan.business.idempotency.IdempotencyService;
 import cn.cosx.ledgerplan.business.ledger.domain.entity.Ledger;
 import cn.cosx.ledgerplan.business.ledger.domain.service.LedgerService;
 import cn.cosx.ledgerplan.business.ledger.dto.convert.LedgerDtoConvertVo;
@@ -15,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
@@ -41,10 +39,6 @@ class LedgerAggregateServiceTest {
     @Mock
     private TransactionService transactionService;
     @Mock
-    private IdempotencyService idempotencyService;
-    @Mock
-    private StringRedisTemplate redisTemplate;
-    @Mock
     private TransactionTemplate transactionTemplate;
 
     private LedgerAggregateService service;
@@ -52,8 +46,7 @@ class LedgerAggregateServiceTest {
     @BeforeEach
     void setUp() {
         service = new LedgerAggregateService(ledgerService, ledgerDtoConvertVo, ledgerRequestConvertEntity,
-                defaultCategoryInitializer, transactionService, idempotencyService, redisTemplate,
-                transactionTemplate);
+                defaultCategoryInitializer, transactionService, transactionTemplate);
     }
 
     @Test

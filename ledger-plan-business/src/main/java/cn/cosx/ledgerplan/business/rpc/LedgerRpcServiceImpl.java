@@ -1,5 +1,8 @@
 package cn.cosx.ledgerplan.business.rpc;
 
+import cn.cosx.ledgerplan.business.idempotency.IdempotencyToken;
+import cn.cosx.ledgerplan.business.idempotency.IdempotencyUser;
+import cn.cosx.ledgerplan.business.idempotency.Idempotent;
 import cn.cosx.ledgerplan.business.ledger.dto.vo.LedgerDeleteResultVO;
 import cn.cosx.ledgerplan.business.ledger.service.LedgerAggregateService;
 import cn.cosx.ledgerplan.business.rpc.convert.RpcConvertor;
@@ -42,9 +45,10 @@ public class LedgerRpcServiceImpl implements LedgerRpcService {
     }
 
     @Override
-    public LedgerRpcDTO create(Long userId, LedgerRpcCreateRequest request, String idempotencyToken) {
-        return rpcConvertor.toRpc(ledgerAggregateService.createLedger(userId, rpcConvertor.toRequest(request),
-                idempotencyToken));
+    @Idempotent
+    public LedgerRpcDTO create(@IdempotencyUser Long userId, LedgerRpcCreateRequest request,
+                               @IdempotencyToken String idempotencyToken) {
+        return rpcConvertor.toRpc(ledgerAggregateService.createLedger(userId, rpcConvertor.toRequest(request)));
     }
 
     @Override

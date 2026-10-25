@@ -1,6 +1,5 @@
 package cn.cosx.ledgerplan.business.transaction.service;
 
-import cn.cosx.ledgerplan.business.idempotency.IdempotencyService;
 import cn.cosx.ledgerplan.business.ledger.adapter.LedgerAdapter;
 import cn.cosx.ledgerplan.business.transaction.domain.service.TransactionService;
 import cn.cosx.ledgerplan.business.transaction.dto.TransactionAndCategoryDTO;
@@ -47,8 +46,6 @@ public class TransactionAggregateService {
 
     private final TransactionWriteManager transactionWriteManager;
 
-    private final IdempotencyService idempotencyService;
-
     private final LedgerAdapter ledgerAdapter;
 
     private final Executor ledgerPlanTaskExecutor;
@@ -56,13 +53,11 @@ public class TransactionAggregateService {
     public TransactionAggregateService(TransactionService transactionService,
                                        TransactionBuilder transactionBuilder,
                                        TransactionWriteManager transactionWriteManager,
-                                       IdempotencyService idempotencyService,
                                        LedgerAdapter ledgerAdapter,
                                        @Qualifier("ledgerPlanTaskExecutor") Executor ledgerPlanTaskExecutor) {
         this.transactionService = transactionService;
         this.transactionBuilder = transactionBuilder;
         this.transactionWriteManager = transactionWriteManager;
-        this.idempotencyService = idempotencyService;
         this.ledgerAdapter = ledgerAdapter;
         this.ledgerPlanTaskExecutor = ledgerPlanTaskExecutor;
     }
@@ -129,13 +124,11 @@ public class TransactionAggregateService {
         return futures.stream().map(CompletableFuture::join).toList();
     }
 
-    public TransactionResponse createTransaction(TransactionCreateRequest request, String idempotencyToken) {
-        return createTransaction(UserContextHolder.getRequired().userId(), request, idempotencyToken);
+    public TransactionResponse createTransaction(TransactionCreateRequest request) {
+        return createTransaction(UserContextHolder.getRequired().userId(), request);
     }
 
-    public TransactionResponse createTransaction(Long userId, TransactionCreateRequest request,
-                                                 String idempotencyToken) {
-        idempotencyService.consume(userId, idempotencyToken);
+    public TransactionResponse createTransaction(Long userId, TransactionCreateRequest request) {
         TransactionCreateDTO transactionCreateDTO = TransactionConvertor.INSTANCE.transactionCreate2Dto(request);
         return transactionWriteManager.create(userId, transactionCreateDTO);
     }

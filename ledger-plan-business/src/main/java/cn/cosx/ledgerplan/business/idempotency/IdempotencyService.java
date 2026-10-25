@@ -9,6 +9,7 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,6 +23,9 @@ import java.util.UUID;
 @Slf4j
 @RequiredArgsConstructor
 public class IdempotencyService {
+
+    public static final String HEADER = "X-Idempotency-Token";
+    public static final Duration TTL = Duration.ofMinutes(10);
 
     private static final String KEY_PREFIX = "idempotency:";
     private static final String PENDING = "PENDING";
@@ -48,8 +52,8 @@ public class IdempotencyService {
 
     public IdempotencyTokenVO generate(Long userId) {
         String token = UUID.randomUUID().toString().replace("-", "");
-        redisTemplate.opsForValue().set(key(userId, token), PENDING, IdempotencyToken.TTL);
-        return new IdempotencyTokenVO(token, IdempotencyToken.TTL.toSeconds());
+        redisTemplate.opsForValue().set(key(userId, token), PENDING, TTL);
+        return new IdempotencyTokenVO(token, TTL.toSeconds());
     }
 
     /**
@@ -65,7 +69,7 @@ public class IdempotencyService {
         Long result;
         try {
             result = redisTemplate.execute(CONSUME_SCRIPT, List.of(key(userId, token)),
-                    String.valueOf(IdempotencyToken.TTL.toSeconds()));
+                    String.valueOf(TTL.toSeconds()));
         } catch (RuntimeException ex) {
             log.error("Idempotency check failed, userId={}", userId, ex);
             throw new BizException(CommonErrorCode.INTERNAL_ERROR, "幂等校验失败，请稍后重试");
