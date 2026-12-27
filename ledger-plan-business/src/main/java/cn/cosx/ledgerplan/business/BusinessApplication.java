@@ -8,8 +8,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @EnableDubbo(scanBasePackages = "cn.cosx.ledgerplan.business.rpc")
 @SpringBootApplication
 @MapperScan({
+        "cn.cosx.ledgerplan.business.account.domain.mapper",
+        "cn.cosx.ledgerplan.business.budget.domain.mapper",
         "cn.cosx.ledgerplan.business.ledger.domain.mapper",
-        "cn.cosx.ledgerplan.business.transaction.domain.mapper",
+        "cn.cosx.ledgerplan.business.plan.persistence",
+        "cn.cosx.ledgerplan.business.transaction.persistence",
         "cn.cosx.ledgerplan.business.category.domain.mapper"
 })
 public class BusinessApplication {

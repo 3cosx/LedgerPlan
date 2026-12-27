@@ -17,6 +17,8 @@ public class TransactionRpcDTO implements Serializable {
 
     private Long ledgerId;
 
+    private Long planTaskId;
+
     private String ledgerName;
 
     private Long categoryId;
@@ -27,9 +29,9 @@ public class TransactionRpcDTO implements Serializable {
 
     private String typeDesc;
 
-    private Integer payChannel;
+    private Long sourceAccountId;
 
-    private String payChannelDesc;
+    private Long destinationAccountId;
 
     private BigDecimal amount;
 

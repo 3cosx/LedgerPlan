@@ -7,6 +7,7 @@ public enum CommonErrorCode implements ErrorCode {
     FORBIDDEN(403, "没有操作权限", 403),
     NOT_FOUND(404, "请求的资源不存在", 404),
     METHOD_NOT_ALLOWED(405, "请求方法不支持", 405),
+    CONFLICT(409, "请求冲突", 409),
     INTERNAL_ERROR(500, "系统内部错误", 500);
 
     private final Integer code;

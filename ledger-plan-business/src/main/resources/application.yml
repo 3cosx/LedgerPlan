@@ -15,7 +15,7 @@ spring:
         enabled: ${NACOS_CONFIG_ENABLED:false}
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://127.0.0.1:3306/ledger_plan?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    url: ${BUSINESS_DB_URL:jdbc:mysql://127.0.0.1:3306/ledger_plan_v2?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
     username: root
     password: ${MYSQL_PASSWORD:123456}
     hikari:

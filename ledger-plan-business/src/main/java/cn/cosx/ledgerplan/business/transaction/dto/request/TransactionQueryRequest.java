@@ -3,6 +3,7 @@ package cn.cosx.ledgerplan.business.transaction.dto.request;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -14,18 +15,22 @@ import java.util.List;
 public class TransactionQueryRequest {
 
     @Valid
-    private List<TransactionQuery> transactions;
+    @Size(max = 1, message = "每次只查询当前账本")
+    private List<@NotNull TransactionQuery> transactions;
 
     @Data
-    public static class TransactionQuery{
-        @NotNull
+    public static class TransactionQuery {
+        @Positive
         private Long ledgerId;
+
+        @Positive
+        private Long planTaskId;
 
         private Integer type;
 
         private Long categoryId;
 
-        private Integer payChannel;
+        private Long accountId;
 
         /**
          * 关键字，匹配备注或标签。

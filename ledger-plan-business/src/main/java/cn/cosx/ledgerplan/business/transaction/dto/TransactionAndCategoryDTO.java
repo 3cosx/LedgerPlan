@@ -15,6 +15,8 @@ public class TransactionAndCategoryDTO {
 
     private Long ledgerId;
 
+    private Long planTaskId;
+
     private String ledgerName;
 
     private Long categoryId;
@@ -23,7 +25,9 @@ public class TransactionAndCategoryDTO {
 
     private Integer type; // 1收入 2支出
 
-    private Integer payChannel;
+    private Long sourceAccountId;
+
+    private Long destinationAccountId;
 
     private BigDecimal amount;
 

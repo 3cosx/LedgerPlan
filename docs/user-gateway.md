@@ -111,7 +111,7 @@ spring:
 
 user 模块显式排除了 Redisson 自动配置（common 传递引入），因为 Redisson 的
 `DefaultedRedisConnection.pExpire` 路径会与 Sa-Token 1.39 的调用发生递归并导致 `StackOverflowError`。
-user 统一使用 Spring Boot 默认的 Lettuce。
+user 统一使用 Spring Boot 默认的 Lettuce，并排除依赖 RedissonClient 的 LedgerPlanLockAutoConfiguration。业务服务的分布式锁配置保持独立。
 
 ### 3.3 Nacos
 

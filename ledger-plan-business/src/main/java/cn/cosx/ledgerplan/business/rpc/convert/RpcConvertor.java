@@ -6,10 +6,9 @@ import cn.cosx.ledgerplan.business.category.dto.vo.CategoryVO;
 import cn.cosx.ledgerplan.business.ledger.dto.request.LedgerCreateRequest;
 import cn.cosx.ledgerplan.business.ledger.dto.request.LedgerUpdateRequest;
 import cn.cosx.ledgerplan.business.ledger.dto.vo.LedgerVO;
+import cn.cosx.ledgerplan.business.transaction.domain.TransactionDetails;
 import cn.cosx.ledgerplan.business.transaction.dto.TransactionDTO;
-import cn.cosx.ledgerplan.business.transaction.dto.request.TransactionCreateRequest;
-import cn.cosx.ledgerplan.business.transaction.dto.request.TransactionQueryRequest;
-import cn.cosx.ledgerplan.business.transaction.dto.request.TransactionUpdateRequest;
+import cn.cosx.ledgerplan.business.transaction.dto.TransactionSingleLedgerQueryDTO;
 import cn.cosx.ledgerplan.client.dto.CategoryRpcCreateRequest;
 import cn.cosx.ledgerplan.client.dto.CategoryRpcDTO;
 import cn.cosx.ledgerplan.client.dto.CategoryRpcUpdateRequest;
@@ -44,9 +43,6 @@ public class RpcConvertor {
         rpc.setCurrency(vo.getCurrency());
         rpc.setTotalInAmount(vo.getTotalInAmount());
         rpc.setTotalOutAmount(vo.getTotalOutAmount());
-        rpc.setIsDefault(vo.getIsDefault());
-        rpc.setIsArchived(vo.getIsArchived());
-        rpc.setArchivedAt(vo.getArchivedAt());
         rpc.setCreatedAt(vo.getCreatedAt());
         rpc.setUpdatedAt(vo.getUpdatedAt());
         return rpc;
@@ -77,6 +73,7 @@ public class RpcConvertor {
         }
         TransactionRpcDTO rpc = new TransactionRpcDTO();
         rpc.setId(dto.getId());
+        rpc.setPlanTaskId(dto.getPlanTaskId());
         LongStringPair ledgerPair = dto.getLedgerPair();
         if (ledgerPair != null) {
             rpc.setLedgerId(ledgerPair.getKey());
@@ -87,11 +84,8 @@ public class RpcConvertor {
             rpc.setCategoryId(categoryPair.getKey());
             rpc.setCategoryName(categoryPair.getValue());
         }
-        IntegerStringPair payChannel = dto.getPayChannel();
-        if (payChannel != null) {
-            rpc.setPayChannel(payChannel.getKey());
-            rpc.setPayChannelDesc(payChannel.getValue());
-        }
+        rpc.setSourceAccountId(dto.getSourceAccountId());
+        rpc.setDestinationAccountId(dto.getDestinationAccountId());
         IntegerStringPair transactionType = dto.getTransactionType();
         if (transactionType != null) {
             rpc.setType(transactionType.getKey());
@@ -146,45 +140,25 @@ public class RpcConvertor {
         return target;
     }
 
-    public TransactionCreateRequest toRequest(TransactionRpcCreateRequest request) {
-        TransactionCreateRequest.TransactionCreate transaction = new TransactionCreateRequest.TransactionCreate();
-        transaction.setLedgerId(request.getLedgerId());
-        transaction.setType(request.getType());
-        transaction.setCategoryId(request.getCategoryId());
-        transaction.setPayChannel(request.getPayChannel());
-        transaction.setAmount(request.getAmount());
-        transaction.setTransactionTime(request.getTransactionTime());
-        transaction.setTags(request.getTags());
-        transaction.setAttach_url(request.getAttachUrl());
-        transaction.setRemark(request.getRemark());
-        TransactionCreateRequest target = new TransactionCreateRequest();
-        target.setTransaction(transaction);
-        return target;
+    public TransactionDetails toDetails(TransactionRpcCreateRequest request) {
+        return new TransactionDetails(request.getType(), request.getCategoryId(), request.getSourceAccountId(),
+                request.getDestinationAccountId(), request.getAmount(), request.getTransactionTime(),
+                request.getTags(), request.getAttachUrl(), request.getRemark());
     }
 
-    public TransactionUpdateRequest toRequest(TransactionRpcUpdateRequest request) {
-        TransactionUpdateRequest.TransactionUpdate transaction = new TransactionUpdateRequest.TransactionUpdate();
-        transaction.setTransactionId(request.getTransactionId());
-        transaction.setLedgerId(request.getLedgerId());
-        transaction.setType(request.getType());
-        transaction.setCategoryId(request.getCategoryId());
-        transaction.setPayChannel(request.getPayChannel());
-        transaction.setAmount(request.getAmount());
-        transaction.setTransactionTime(request.getTransactionTime());
-        transaction.setTags(request.getTags());
-        transaction.setAttach_url(request.getAttachUrl());
-        transaction.setRemark(request.getRemark());
-        TransactionUpdateRequest target = new TransactionUpdateRequest();
-        target.setTransaction(transaction);
-        return target;
+    public TransactionDetails toDetails(TransactionRpcUpdateRequest request) {
+        return new TransactionDetails(request.getType(), request.getCategoryId(), request.getSourceAccountId(),
+                request.getDestinationAccountId(), request.getAmount(), request.getTransactionTime(),
+                request.getTags(), request.getAttachUrl(), request.getRemark());
     }
 
-    public TransactionQueryRequest toQueryRequest(TransactionRpcQuery query) {
-        TransactionQueryRequest.TransactionQuery transactionQuery = new TransactionQueryRequest.TransactionQuery();
+    public TransactionSingleLedgerQueryDTO toQuery(TransactionRpcQuery query) {
+        TransactionSingleLedgerQueryDTO transactionQuery = new TransactionSingleLedgerQueryDTO();
         transactionQuery.setLedgerId(query.getLedgerId());
+        transactionQuery.setPlanTaskId(query.getPlanTaskId());
         transactionQuery.setType(query.getType());
         transactionQuery.setCategoryId(query.getCategoryId());
-        transactionQuery.setPayChannel(query.getPayChannel());
+        transactionQuery.setAccountId(query.getAccountId());
         transactionQuery.setKeyword(query.getKeyword());
         transactionQuery.setMinAmount(query.getMinAmount());
         transactionQuery.setMaxAmount(query.getMaxAmount());
@@ -194,8 +168,6 @@ public class RpcConvertor {
         transactionQuery.setLastTransactionTime(query.getLastTransactionTime());
         transactionQuery.setLastTransactionId(query.getLastTransactionId());
         transactionQuery.setSize(query.getSize());
-        TransactionQueryRequest target = new TransactionQueryRequest();
-        target.setTransactions(List.of(transactionQuery));
-        return target;
+        return transactionQuery;
     }
 }

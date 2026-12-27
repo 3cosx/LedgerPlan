@@ -9,6 +9,7 @@ spring:
     # user 模块使用 Spring Boot 默认的 Lettuce，本地与生产都无需 Redisson。
     exclude:
       - org.redisson.spring.starter.RedissonAutoConfigurationV2
+      - cn.cosx.ledgerplan.common.config.LedgerPlanLockAutoConfiguration
   cloud:
     nacos:
       discovery:

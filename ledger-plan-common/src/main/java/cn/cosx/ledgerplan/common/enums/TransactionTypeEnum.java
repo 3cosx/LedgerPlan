@@ -4,13 +4,14 @@ import lombok.Getter;
 
 /**
  * 交易类型枚举
- * 1 收入，2 支出
+ * 1 收入，2 支出，3 转账
  */
 @Getter
 public enum TransactionTypeEnum {
 
     INCOME(1, "收入"),
-    EXPENSE(2, "支出");
+    EXPENSE(2, "支出"),
+    TRANSFER(3, "转账");
 
     private final Integer code;
     private final String desc;

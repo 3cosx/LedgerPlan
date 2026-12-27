@@ -16,11 +16,13 @@ public class TransactionRpcQuery implements Serializable {
 
     private Long ledgerId;
 
+    private Long planTaskId;
+
     private Integer type;
 
     private Long categoryId;
 
-    private Integer payChannel;
+    private Long accountId;
 
     /**
      * 关键字，匹配备注或标签。

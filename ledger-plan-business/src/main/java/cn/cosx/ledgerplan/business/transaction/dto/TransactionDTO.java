@@ -12,11 +12,15 @@ public class TransactionDTO {
 
     private Long id;
 
+    private Long planTaskId;
+
     private LongStringPair ledgerPair;
 
     private LongStringPair categoryPair;
 
-    private IntegerStringPair payChannel;
+    private Long sourceAccountId;
+
+    private Long destinationAccountId;
 
     private IntegerStringPair TransactionType;
 

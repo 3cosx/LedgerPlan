@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -24,24 +26,32 @@ public class TransactionCreateRequest {
     public static class TransactionCreate {
 
         @NotNull(message = "账本不能为空")
+        @Positive
         private Long ledgerId;
 
+        @Positive
+        private Long planTaskId;
+
         /**
-         * 1 收入（转入），2 支出。
+         * 1 收入，2 支出，3 转账。
          */
         @NotNull(message = "交易类型不能为空")
-        @Min(value = 1, message = "交易类型只能是 1 或 2")
-        @Max(value = 2, message = "交易类型只能是 1 或 2")
+        @Min(1)
+        @Max(3)
         private Integer type;
 
-        @NotNull(message = "分类不能为空")
+        @Positive
         private Long categoryId;
 
-        @NotNull(message = "支付渠道不能为空")
-        private Integer payChannel;
+        @Positive
+        private Long sourceAccountId;
+
+        @Positive
+        private Long destinationAccountId;
 
         @NotNull(message = "金额不能为空")
         @DecimalMin(value = "0.01", message = "金额必须大于 0")
+        @Digits(integer = 16, fraction = 2)
         private BigDecimal amount;
 
         /**
@@ -54,11 +64,10 @@ public class TransactionCreateRequest {
          */
         private String tags;
 
-        private String attach_url;
+        private String attachUrl;
 
         private String remark;
 
-        private String description;
 
     }
 }

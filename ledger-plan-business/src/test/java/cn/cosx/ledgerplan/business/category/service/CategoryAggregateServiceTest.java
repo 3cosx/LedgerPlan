@@ -3,20 +3,23 @@ package cn.cosx.ledgerplan.business.category.service;
 import cn.cosx.ledgerplan.business.category.domain.entity.Category;
 import cn.cosx.ledgerplan.business.category.domain.service.CategoryService;
 import cn.cosx.ledgerplan.business.category.dto.convert.CategoryConvertor;
+import cn.cosx.ledgerplan.business.category.dto.request.CategoryCreateRequest;
 import cn.cosx.ledgerplan.business.category.dto.vo.CategoryVO;
 import cn.cosx.ledgerplan.business.ledger.adapter.LedgerAdapter;
-import cn.cosx.ledgerplan.business.transaction.domain.service.TransactionService;
 import cn.cosx.ledgerplan.common.exception.BizException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DuplicateKeyException;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -29,15 +32,12 @@ class CategoryAggregateServiceTest {
     private CategoryConvertor categoryConvertor;
     @Mock
     private LedgerAdapter ledgerAdapter;
-    @Mock
-    private TransactionService transactionService;
 
     private CategoryAggregateService service;
 
     @BeforeEach
     void setUp() {
-        service = new CategoryAggregateService(categoryService, categoryConvertor, ledgerAdapter,
-                transactionService, Runnable::run);
+        service = new CategoryAggregateService(categoryService, categoryConvertor, ledgerAdapter, Runnable::run);
     }
 
     @Test
@@ -65,9 +65,39 @@ class CategoryAggregateServiceTest {
     void deleteRejectsCategoryUsedByTransactions() {
         Category category = category(5L, null);
         when(categoryService.getRequired(5L)).thenReturn(category);
-        when(transactionService.existsByCategory(10L, 5L)).thenReturn(true);
+        when(categoryService.getRequired(10L, 5L)).thenReturn(category);
+        when(categoryService.hasActiveTransactions(10L, 5L)).thenReturn(true);
 
         assertThrows(BizException.class, () -> service.deleteCategory(7L, 5L));
+    }
+
+    @Test
+    void createsCategoryWithSharedLedgerLock() {
+        CategoryCreateRequest request = createRequest();
+        when(categoryService.save(any(Category.class))).thenReturn(true);
+        when(categoryConvertor.toVo(any(Category.class))).thenReturn(vo(12L));
+
+        assertEquals(12L, service.createCategory(7L, request).getId());
+        verify(ledgerAdapter).lockShared(7L, 10L);
+        verify(ledgerAdapter, never()).lockWritable(7L, 10L);
+    }
+
+    @Test
+    void translatesConflictingSiblingCreatedByAnotherRequest() {
+        CategoryCreateRequest request = createRequest();
+        when(categoryService.save(any(Category.class)))
+                .thenThrow(new DuplicateKeyException("uk_category_active_sibling"));
+
+        BizException error = assertThrows(BizException.class, () -> service.createCategory(7L, request));
+        assertEquals("同层级已存在同名分类", error.getMessage());
+    }
+
+    private CategoryCreateRequest createRequest() {
+        CategoryCreateRequest request = new CategoryCreateRequest();
+        request.setLedgerId(10L);
+        request.setType(2);
+        request.setCategoryName("咖啡");
+        return request;
     }
 
     private Category category(Long id, Long parentId) {

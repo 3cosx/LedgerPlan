@@ -46,8 +46,17 @@ public class CategoryService extends ServiceImpl<CategoryMapper, Category> {
     }
 
     public Category getRequired(Long ledgerId, Long categoryId) {
+        return getRequired(ledgerId, categoryId, false);
+    }
+
+    public Category getRequiredForUpdate(Long ledgerId, Long categoryId) {
+        return getRequired(ledgerId, categoryId, true);
+    }
+
+    private Category getRequired(Long ledgerId, Long categoryId, boolean forUpdate) {
         Category category = lambdaQuery().eq(Category::getId, categoryId)
                 .eq(Category::getLedgerId, ledgerId)
+                .last(forUpdate, "FOR UPDATE")
                 .one();
         if (category == null) {
             throw new BizException(CommonErrorCode.NOT_FOUND, "分类不存在");
@@ -71,6 +80,10 @@ public class CategoryService extends ServiceImpl<CategoryMapper, Category> {
         return lambdaQuery().eq(Category::getLedgerId, ledgerId)
                 .eq(Category::getParentId, parentId)
                 .count();
+    }
+
+    public boolean hasActiveTransactions(Long ledgerId, Long categoryId) {
+        return baseMapper.hasActiveTransactions(ledgerId, categoryId);
     }
 
     public boolean existsSiblingName(Long ledgerId, Long parentId, Integer type,

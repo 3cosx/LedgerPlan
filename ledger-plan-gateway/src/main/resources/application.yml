@@ -38,7 +38,7 @@ spring:
             - id: ledger-plan-business
               uri: "${BUSINESS_SERVICE_URI:http://localhost:4083}"
               predicates:
-                - Path=/ledger/**,/account/**,/transaction/**,/category/**,/budget/**,/report/**,/plan/**,/agent/**,/idempotency/**
+                - Path=/ledger,/ledger/**,/account/**,/transaction/**,/category/**,/budget/**,/report/**,/plan/**,/agent/**,/idempotency/**
               filters:
                 - name: RequestRateLimiter
                   args:

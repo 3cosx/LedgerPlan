@@ -21,7 +21,9 @@ public class TransactionRpcUpdateRequest implements Serializable {
 
     private Long categoryId;
 
-    private Integer payChannel;
+    private Long sourceAccountId;
+
+    private Long destinationAccountId;
 
     private BigDecimal amount;
 

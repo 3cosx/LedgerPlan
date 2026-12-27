@@ -2,6 +2,7 @@ package cn.cosx.ledgerplan.client.service;
 
 import cn.cosx.ledgerplan.client.dto.TransactionRpcCreateRequest;
 import cn.cosx.ledgerplan.client.dto.TransactionRpcDTO;
+import cn.cosx.ledgerplan.client.dto.TransactionRpcPage;
 import cn.cosx.ledgerplan.client.dto.TransactionRpcQuery;
 import cn.cosx.ledgerplan.client.dto.TransactionRpcUpdateRequest;
 
@@ -12,11 +13,13 @@ import java.util.List;
  */
 public interface TransactionRpcService {
 
+    TransactionRpcPage pageByLedger(Long userId, TransactionRpcQuery query);
+
     List<TransactionRpcDTO> listByLedger(Long userId, TransactionRpcQuery query);
 
     TransactionRpcDTO detail(Long userId, Long transactionId);
 
-    Long create(Long userId, TransactionRpcCreateRequest request, String idempotencyToken);
+    Long create(Long userId, TransactionRpcCreateRequest request, String requestId);
 
     void update(Long userId, TransactionRpcUpdateRequest request);
 

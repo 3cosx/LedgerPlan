@@ -15,14 +15,18 @@ public class TransactionRpcCreateRequest implements Serializable {
 
     private Long ledgerId;
 
+    private Long planTaskId;
+
     /**
-     * 1 收入，2 支出。
+     * 1 收入，2 支出，3 转账。
      */
     private Integer type;
 
     private Long categoryId;
 
-    private Integer payChannel;
+    private Long sourceAccountId;
+
+    private Long destinationAccountId;
 
     private BigDecimal amount;
 

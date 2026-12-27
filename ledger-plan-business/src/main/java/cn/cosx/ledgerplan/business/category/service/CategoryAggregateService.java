@@ -7,11 +7,13 @@ import cn.cosx.ledgerplan.business.category.dto.request.CategoryCreateRequest;
 import cn.cosx.ledgerplan.business.category.dto.request.CategoryUpdateRequest;
 import cn.cosx.ledgerplan.business.category.dto.vo.CategoryVO;
 import cn.cosx.ledgerplan.business.ledger.adapter.LedgerAdapter;
-import cn.cosx.ledgerplan.business.transaction.domain.service.TransactionService;
 import cn.cosx.ledgerplan.common.exception.BizException;
 import cn.cosx.ledgerplan.common.tool.CommonErrorCode;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,19 +40,15 @@ public class CategoryAggregateService {
 
     private final LedgerAdapter ledgerAdapter;
 
-    private final TransactionService transactionService;
-
     private final Executor ledgerPlanTaskExecutor;
 
     public CategoryAggregateService(CategoryService categoryService,
                                     CategoryConvertor categoryConvertor,
                                     LedgerAdapter ledgerAdapter,
-                                    TransactionService transactionService,
                                     @Qualifier("ledgerPlanTaskExecutor") Executor ledgerPlanTaskExecutor) {
         this.categoryService = categoryService;
         this.categoryConvertor = categoryConvertor;
         this.ledgerAdapter = ledgerAdapter;
-        this.transactionService = transactionService;
         this.ledgerPlanTaskExecutor = ledgerPlanTaskExecutor;
     }
 
@@ -103,10 +101,11 @@ public class CategoryAggregateService {
         return categoryConvertor.toVo(category);
     }
 
+    @Transactional
     public CategoryVO createCategory(Long userId, CategoryCreateRequest request) {
         requireLedgerId(request.getLedgerId());
         validateType(request.getType());
-        ledgerAdapter.verifyWritable(userId, request.getLedgerId());
+        ledgerAdapter.lockShared(userId, request.getLedgerId());
         Category parent = null;
         if (request.getParentId() != null) {
             parent = categoryService.getRequired(request.getLedgerId(), request.getParentId());
@@ -118,11 +117,6 @@ public class CategoryAggregateService {
             }
         }
         String categoryName = normalizeName(request.getCategoryName());
-        if (categoryService.existsSiblingName(request.getLedgerId(), request.getParentId(), request.getType(),
-                categoryName, null)) {
-            throw new BizException(CommonErrorCode.BAD_REQUEST, "同层级已存在同名分类");
-        }
-
         Category category = new Category();
         category.setLedgerId(request.getLedgerId());
         category.setParentId(parent == null ? null : parent.getId());
@@ -135,15 +129,21 @@ public class CategoryAggregateService {
         category.setUpdateBy(userId);
         category.setVersion(0);
         category.setIsDeleted(0);
-        if (!categoryService.save(category)) {
-            throw new BizException(CommonErrorCode.INTERNAL_ERROR, "分类创建失败");
+        try {
+            if (!categoryService.save(category)) {
+                throw new BizException(CommonErrorCode.INTERNAL_ERROR, "分类创建失败");
+            }
+        } catch (DuplicateKeyException ex) {
+            throw new BizException(CommonErrorCode.BAD_REQUEST, "同层级已存在同名分类");
         }
         return categoryConvertor.toVo(category);
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public CategoryVO updateCategory(Long userId, Long categoryId, CategoryUpdateRequest request) {
-        Category category = categoryService.getRequired(categoryId);
-        ledgerAdapter.verifyWritable(userId, category.getLedgerId());
+        Long ledgerId = categoryService.getRequired(categoryId).getLedgerId();
+        ledgerAdapter.lockWritable(userId, ledgerId);
+        Category category = categoryService.getRequired(ledgerId, categoryId);
         ensureEditable(category);
         if (request.getCategoryName() != null) {
             String categoryName = normalizeName(request.getCategoryName());
@@ -167,14 +167,16 @@ public class CategoryAggregateService {
         return categoryConvertor.toVo(category);
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void deleteCategory(Long userId, Long categoryId) {
-        Category category = categoryService.getRequired(categoryId);
-        ledgerAdapter.verifyWritable(userId, category.getLedgerId());
+        Long ledgerId = categoryService.getRequired(categoryId).getLedgerId();
+        ledgerAdapter.lockWritable(userId, ledgerId);
+        Category category = categoryService.getRequired(ledgerId, categoryId);
         ensureEditable(category);
         if (categoryService.countChildren(category.getLedgerId(), categoryId) > 0) {
             throw new BizException(CommonErrorCode.BAD_REQUEST, "请先删除子分类");
         }
-        if (transactionService.existsByCategory(category.getLedgerId(), categoryId)) {
+        if (categoryService.hasActiveTransactions(ledgerId, categoryId)) {
             throw new BizException(CommonErrorCode.BAD_REQUEST, "分类下已有流水，无法删除");
         }
         if (!categoryService.removeById(categoryId)) {

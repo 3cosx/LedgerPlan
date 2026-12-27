@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.cosx.ledgerplan.business.transaction.domain.mapper.TransactionMapper">
+<mapper namespace="cn.cosx.ledgerplan.business.transaction.persistence.TransactionMapper">
 
     <select id="listLedgerTransactions"
             resultType="cn.cosx.ledgerplan.business.transaction.dto.TransactionAndCategoryDTO">
         SELECT t.id,
         t.ledger_id,
+        t.plan_task_id,
         l.ledger_name,
         t.category_id,
         c.category_name,
-        t.pay_channel,
+        t.source_account_id,
+        t.destination_account_id,
         t.type,
         t.amount,
         t.transaction_time,
@@ -19,18 +21,21 @@
         t.created_at,
         t.updated_at
         FROM `transaction` t
-        INNER JOIN ledger l ON l.id = t.ledger_id AND l.is_deleted = 0 AND l.user_id = #{userId}
+        INNER JOIN ledger l ON l.id = t.ledger_id AND l.user_id = #{userId}
         LEFT JOIN category c ON c.id = t.category_id AND c.ledger_id = t.ledger_id AND c.is_deleted = 0
         WHERE t.is_deleted = 0
         AND t.ledger_id = #{ledgerId}
+        <if test="planTaskId != null">
+            AND t.plan_task_id = #{planTaskId}
+        </if>
         <if test="type != null">
             AND t.type = #{type}
         </if>
         <if test="categoryId != null">
             AND t.category_id = #{categoryId}
         </if>
-        <if test="payChannel != null">
-            AND t.pay_channel = #{payChannel}
+        <if test="accountId != null">
+            AND (t.source_account_id = #{accountId} OR t.destination_account_id = #{accountId})
         </if>
         <if test="keyword != null and keyword != ''">
             AND (t.remark LIKE CONCAT('%', #{keyword}, '%')
@@ -65,10 +70,12 @@
             resultType="cn.cosx.ledgerplan.business.transaction.dto.TransactionAndCategoryDTO">
         SELECT t.id,
         t.ledger_id,
+        t.plan_task_id,
         l.ledger_name,
         t.category_id,
         c.category_name,
-        t.pay_channel,
+        t.source_account_id,
+        t.destination_account_id,
         t.type,
         t.amount,
         t.transaction_time,
@@ -76,14 +83,14 @@
         t.tags,
         t.attach_url
         FROM `transaction` t
-        INNER JOIN ledger l ON l.id = t.ledger_id AND l.is_deleted = 0 AND l.user_id = #{userId}
+        INNER JOIN ledger l ON l.id = t.ledger_id AND l.user_id = #{userId}
         LEFT JOIN category c ON c.id = t.category_id AND c.ledger_id = t.ledger_id AND c.is_deleted = 0
         WHERE t.id = #{transactionId}
         AND t.is_deleted = 0
     </select>
 
     <select id="getIncludingDeleted"
-            resultType="cn.cosx.ledgerplan.business.transaction.domain.entity.Transaction">
+            resultType="cn.cosx.ledgerplan.business.transaction.persistence.TransactionRow">
         SELECT t.*
         FROM `transaction` t
         INNER JOIN ledger l ON l.id = t.ledger_id AND l.user_id = #{userId}
@@ -97,9 +104,9 @@
         COALESCE(SUM(CASE WHEN t.type = 2 THEN t.amount ELSE 0 END), 0) AS total_out_amount,
         MAX(t.transaction_time) AS last_transaction_time,
         COALESCE(SUM(CASE WHEN t.type = 1 AND t.transaction_time <![CDATA[>=]]> #{monthStart}
-        THEN t.amount ELSE 0 END), 0) AS month_in_amount,
+        AND t.transaction_time <![CDATA[<]]> #{monthEnd} THEN t.amount ELSE 0 END), 0) AS month_in_amount,
         COALESCE(SUM(CASE WHEN t.type = 2 AND t.transaction_time <![CDATA[>=]]> #{monthStart}
-        THEN t.amount ELSE 0 END), 0) AS month_out_amount
+        AND t.transaction_time <![CDATA[<]]> #{monthEnd} THEN t.amount ELSE 0 END), 0) AS month_out_amount
         FROM `transaction` t
         WHERE t.ledger_id = #{ledgerId}
         AND t.is_deleted = 0
@@ -115,6 +122,7 @@
         LEFT JOIN category c ON c.id = t.category_id AND c.ledger_id = t.ledger_id AND c.is_deleted = 0
         WHERE t.ledger_id = #{ledgerId}
         AND t.is_deleted = 0
+        AND t.type IN (1, 2)
         AND t.transaction_time <![CDATA[>=]]> #{monthStart}
         AND t.transaction_time <![CDATA[<]]> #{monthEnd}
         GROUP BY t.type, t.category_id, c.category_name

@@ -27,12 +27,6 @@ public class LedgerRpcDTO implements Serializable {
 
     private BigDecimal totalOutAmount;
 
-    private Integer isDefault;
-
-    private Integer isArchived;
-
-    private LocalDateTime archivedAt;
-
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

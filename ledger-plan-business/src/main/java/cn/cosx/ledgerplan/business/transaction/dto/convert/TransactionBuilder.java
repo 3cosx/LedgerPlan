@@ -2,7 +2,6 @@ package cn.cosx.ledgerplan.business.transaction.dto.convert;
 
 import cn.cosx.ledgerplan.business.transaction.dto.TransactionAndCategoryDTO;
 import cn.cosx.ledgerplan.business.transaction.dto.TransactionDTO;
-import cn.cosx.ledgerplan.common.enums.PayChannelEnum;
 import cn.cosx.ledgerplan.common.enums.TransactionTypeEnum;
 import cn.cosx.ledgerplan.common.pair.IntegerStringPair;
 import cn.cosx.ledgerplan.common.pair.LongStringPair;
@@ -27,9 +26,11 @@ public class TransactionBuilder {
     private TransactionDTO buildTransaction(TransactionAndCategoryDTO dto) {
         TransactionDTO transactionDTO = new TransactionDTO();
         transactionDTO.setId(dto.getId());
+        transactionDTO.setPlanTaskId(dto.getPlanTaskId());
         transactionDTO.setLedgerPair(buildLongStringPair(dto.getLedgerId(), dto.getLedgerName()));
         transactionDTO.setCategoryPair(buildLongStringPair(dto.getCategoryId(), dto.getCategoryName()));
-        transactionDTO.setPayChannel(buildIntegerStringPair(dto.getPayChannel(), payChannelDesc(dto.getPayChannel())));
+        transactionDTO.setSourceAccountId(dto.getSourceAccountId());
+        transactionDTO.setDestinationAccountId(dto.getDestinationAccountId());
         transactionDTO.setTransactionType(buildIntegerStringPair(dto.getType(), transactionTypeDesc(dto.getType())));
         transactionDTO.setAmount(dto.getAmount());
         transactionDTO.setTransactionTime(dto.getTransactionTime());
@@ -51,11 +52,6 @@ public class TransactionBuilder {
         pair.setKey(key);
         pair.setValue(value);
         return pair;
-    }
-
-    private String payChannelDesc(Integer payChannel) {
-        PayChannelEnum payChannelEnum = PayChannelEnum.getByCode(payChannel);
-        return payChannelEnum == null ? null : payChannelEnum.getDesc();
     }
 
     private String transactionTypeDesc(Integer type) {
